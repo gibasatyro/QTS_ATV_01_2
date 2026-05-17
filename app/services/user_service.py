@@ -51,6 +51,3 @@ def update_user(user_id, data):
 def delete_user(user_id):
     global users
     users = [u for u in users if u["id"] != user_id]
-    
-    
-    

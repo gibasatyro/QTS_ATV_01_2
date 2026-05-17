@@ -60,7 +60,3 @@ def delete(user_id):
 
     delete_user(user_id)
     return "", 204
-
-
-
-

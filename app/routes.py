@@ -10,7 +10,4 @@ def health_check():
 
 @main.route("/alunos", methods=["GET"])
 def mostrar_alunos():
-    return jsonify({
-        "status": "ok",
-        "aluno": "Maylon"
-                    })
+    return jsonify({"status": "ok", "aluno": "Maylon"})

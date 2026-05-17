@@ -4,11 +4,13 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from app.services import user_service
 
+
 @pytest.fixture(autouse=True)
 def clean_storage_before_e2e():
     user_service.users.clear()
     user_service.current_id = 1
     yield
+
 
 def test_create_user_e2e_wait():
     driver = webdriver.Chrome()
@@ -33,6 +35,7 @@ def test_create_user_e2e_wait():
 
     finally:
         driver.quit()
+
 
 def test_create_multiple_users_e2e_wait():
     driver = webdriver.Chrome()
@@ -72,5 +75,3 @@ def test_create_multiple_users_e2e_wait():
 
     finally:
         driver.quit()
-        
-        
