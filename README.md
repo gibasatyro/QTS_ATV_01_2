@@ -1,6 +1,6 @@
 # API Flask - Sistema de Gerenciamento de Usuários
 
-Este repositório contém uma API RESTful estruturada em Python utilizando o microframework Flask para o gerenciamento simplificado de usuários. O projeto adota uma arquitetura com separação clara de responsabilidades entre a camada de transporte e a camada de negócio, contando com uma suíte abrangente de testes automatizados e esteira de integração contínua.
+Este repositório contém uma API RESTful estruturada em Python utilizando o microframework Flask para o gerenciamento simplificado de usuários. O projeto adota uma arquitetura com separação clara de responsabilidades entre a camada de transporte e a camada de negócio ), contando com uma suíte abrangente de testes automatizados e esteira de integração contínua (CI/CD).
 
 ## Tecnologias e Ferramentas
 
@@ -42,3 +42,35 @@ PROJETO-FLASK/
 ├── pyproject.toml   # Diretrizes de formatação do Black
 ├── requirements.txt # Dependências resolvidas do projeto
 └── run.py           # Ponto de entrada do servidor local
+```
+## Instalação e Execução Local
+
+### Ambiente
+Navegue até a pasta raiz do projeto e ative o ambiente virtual:
+
+python -m venv venv
+\venv\Scripts\Activate
+pip install -r requirements.txt
+
+### Validar Qualidade Local 
+Garanta a formatação e a conformidade estática do código executando:
+
+black .
+flake8 .
+
+### Executar Testes de Backend
+Testes executados diretamente em memória 
+
+pytest --ignore=tests/e2e/
+
+### Inicializar o Servidor da API
+
+python run.py
+A interface gráfica disponível em: http://localhost:5000
+
+### Testes Ena-To-End
+Com o servidor Flask ativo em segundo plano em um terminal separado, execute os testes do Selenium:
+
+pytest tests/e2e/
+
+---
