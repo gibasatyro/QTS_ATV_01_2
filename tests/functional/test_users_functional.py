@@ -1,77 +1,56 @@
 import pytest
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
+from app import create_app
 from app.services import user_service
 
 
-@pytest.fixture(autouse=True)
-def clean_storage_before_e2e():
+@pytest.fixture
+def client():
+    app = create_app()
     user_service.users.clear()
     user_service.current_id = 1
-    yield
+    return app.test_client()
 
 
-def test_create_user_e2e_wait():
-    driver = webdriver.Chrome()
+def test_user_complete_lifecycle_flow(client):
+    response_post = client.post("/users", json={"name": "Gilberto"})
+    assert response_post.status_code == 201
+    user_id = response_post.get_json()["id"]
 
-    try:
-        driver.get("http://localhost:5000")
+    response_get = client.get(f"/users/{user_id}")
+    assert response_get.status_code == 200
+    assert response_get.get_json()["name"] == "Gilberto"
 
-        input_name = driver.find_element(By.ID, "name")
-        input_name.send_keys("Maylon")
+    response_put = client.put(f"/users/{user_id}", json={"name": "Gilberto Satyro"})
+    assert response_put.status_code == 200
+    assert response_put.get_json()["name"] == "Gilberto Satyro"
 
-        driver.find_element(By.ID, "submit").click()
+    response_delete = client.delete(f"/users/{user_id}")
+    assert response_delete.status_code == 204
 
-        wait = WebDriverWait(driver, 5)
-        wait.until(
-            lambda d: any(
-                "Maylon" in el.text for el in d.find_elements(By.TAG_NAME, "li")
-            )
-        )
-
-        users = driver.find_elements(By.TAG_NAME, "li")
-        assert any("Maylon" in user.text for user in users)
-
-    finally:
-        driver.quit()
+    response_check = client.get(f"/users/{user_id}")
+    assert response_check.status_code == 404
 
 
-def test_create_multiple_users_e2e_wait():
-    driver = webdriver.Chrome()
+def test_functional_error_scenarios_flow(client):
+    response_empty = client.post("/users", json={})
+    assert response_empty.status_code == 400
 
-    try:
-        driver.get("http://localhost:5000")
+    response_duplicate_first = client.post("/users", json={"name": "Maylon"})
+    assert response_duplicate_first.status_code == 201
+    response_duplicate_second = client.post("/users", json={"name": "Maylon"})
+    assert response_duplicate_second.status_code == 400
 
-        input_name = driver.find_element(By.ID, "name")
-        submit_button = driver.find_element(By.ID, "submit")
+    response_get_invalid = client.get("/users/999")
+    assert response_get_invalid.status_code == 404
 
-        input_name.send_keys("Gilberto Satyro")
-        submit_button.click()
 
-        wait = WebDriverWait(driver, 5)
-        wait.until(
-            lambda d: any(
-                "Gilberto Satyro" in el.text
-                for el in d.find_elements(By.TAG_NAME, "li")
-            )
-        )
+def test_functional_multi_user_persistence_flow(client):
+    client.post("/users", json={"name": "Carlos"})
+    client.post("/users", json={"name": "Ana"})
 
-        input_name.send_keys("Maylon Oliveira")
-        submit_button.click()
-
-        wait.until(
-            lambda d: any(
-                "Maylon Oliveira" in el.text
-                for el in d.find_elements(By.TAG_NAME, "li")
-            )
-        )
-
-        users = driver.find_elements(By.TAG_NAME, "li")
-        user_texts = [user.text for user in users]
-
-        assert any("Gilberto Satyro" in text for text in user_texts)
-        assert any("Maylon Oliveira" in text for text in user_texts)
-
-    finally:
-        driver.quit()
+    response_list = client.get("/users")
+    assert response_list.status_code == 200
+    data = response_list.get_json()
+    assert len(data) == 2
+    assert data[0]["name"] == "Carlos"
+    assert data[1]["name"] == "Ana"
